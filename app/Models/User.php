@@ -42,17 +42,17 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
     }
 
     protected static function booted(): void
-{
-    static::updating(function (User $user) {
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-    });
+    {
+        static::updating(function (User $user) {
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+        });
 
-    static::updated(function (User $user) {
-        if ($user->wasChanged('email')) {
-            event(new Registered($user));
-        }
-    });
-}
+        static::updated(function (User $user) {
+            if ($user->wasChanged('email')) {
+                event(new Registered($user));
+            }
+        });
+    }
 }

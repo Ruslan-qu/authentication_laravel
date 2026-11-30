@@ -196,6 +196,7 @@ return [
         'email' => 'Email',
         'password' => 'Пароль',
         'password_confirmation' => 'Подтвердите пароль',
+        'registration_index' => 'Индекс регистрации'
     ],
 
 ];

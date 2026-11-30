@@ -41,25 +41,52 @@
             <div class="mb-2">
                 <label for="password_confirmation" class="form-label mb-0">Подтвердите
                     пароль</label>
-                <input name="password_confirmation" type="password" class="form-control" id="password_confirmation"
+                <input
+                    name="password_confirmation"
+                    type="password"
+                    class="form-control"
+                    id="password_confirmation"
                     placeholder="Подтвердите пароль">
             </div>
 
-            <div>
+            <div class="mb-2">
+                <div class="form-field">
+                    <input
+                        class="radio radio-sm"
+                        name="role_id"
+                        type="radio"
+                        id="radioLabel"
+                        value="1" />
+                    <label for="radioLabel">
+                        <small>
+                            Пользователь: введите индекс админа.
+                        </small>
+                    </label>
+                </div>
+                <div class="form-field">
+                    <input
+                        class="radio radio-sm"
+                        name="role_id"
+                        type="radio"
+                        id="radioLabel2"
+                        value="2" />
+                    <label for="radioLabel2">
+                        <small>
+                            Админ: придумайте индекс.
+                        </small>
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-3">
                 <label for="registration_index" class="form-label mb-0">Индекс регистрации</label>
                 <input
                     name="registration_index"
-                    type="registration_index"
+                    type="text"
                     class="form-control @error('registration_index') is-invalid @enderror"
                     id="registration_index"
                     placeholder="Индекс"
                     value="{{ old('registration_index') }}">
-            </div>
-            <div>
-                <p class="small">
-                    Админ: придумайте индекс.<br>
-                    Пользователь: введите индекс админа.
-                </p>
             </div>
             @error('registration_index')
             <div class="alert alert-danger">{{ $message }}</div>

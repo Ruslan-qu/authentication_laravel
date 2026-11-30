@@ -37,13 +37,12 @@ class UserController extends Controller
      */
     public function store(ValidStoreUserRequest $request)
     {
-        
+
         $user = new User;
 
         $user->name = $request->name;
         $user->email = $request->email;
         $user->password = $request->password;
-        
         $user->registration_index = $request->registration_index;
         $exists = User::where('registration_index', $request->registration_index)->exists();
         if ($exists == true) {
@@ -52,12 +51,11 @@ class UserController extends Controller
         if ($exists == false) {
             $user->is_active = true;
         }
+        $user->save();
 
-        //$user->save();
+        event(new Registered($user));
 
-        //event(new Registered($user));
-
-        //Auth::login($user);
+        Auth::login($user);
 
         return redirect()->route('verification.notice');
     }
