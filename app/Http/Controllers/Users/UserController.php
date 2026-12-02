@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Users;
 
+use App\Actions\User\CreateUserAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\ValidStoreUserRequest;
@@ -35,23 +36,10 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(ValidStoreUserRequest $request)
+    public function store(ValidStoreUserRequest $request, CreateUserAction $createUserAction)
     {
 
-        $user = new User;
-
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->password = $request->password;
-        $user->registration_index = $request->registration_index;
-        $exists = User::where('registration_index', $request->registration_index)->exists();
-        if ($exists == true) {
-            $user->role_id = 1;
-        }
-        if ($exists == false) {
-            $user->is_active = true;
-        }
-        $user->save();
+        $user = $createUserAction->execute($request->validated());
 
         event(new Registered($user));
 
