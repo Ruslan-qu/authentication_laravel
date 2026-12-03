@@ -22,10 +22,11 @@
                 <label for="email" class="form-label">Email</label>
                 <input name="email" type="email" class="form-control @error('email') is-invalid @enderror" id="email"
                     placeholder="email" value="{{ old('email') }}">
+                @error('email')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-            @error('email')
-            <div class="alert alert-danger">{{ $message }}</div>
-            @enderror
+
 
             <button type="submit" class="btn btn-danger">Отправить</button>
 

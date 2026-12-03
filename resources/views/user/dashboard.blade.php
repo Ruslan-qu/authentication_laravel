@@ -13,6 +13,7 @@
                 <th scope="col1">Имя</th>
                 <th scope="col2">Email</th>
                 <th scope="col3">Должность</th>
+                <th scope="col3">Индекс</th>
                 <th scope="col4">Редактировать</th>
                 <th scope="col5">Удалить профиль</th>
             </tr>
@@ -25,6 +26,7 @@
                 <td>{{ $user->name }}</td>
                 <td>{{ $user->email }}</td>
                 <td>{{ $user->role->name }}</td>
+                <td>{{ $user->registration_index }}</td>
                 <td><a href="{{ route ('user.edit', ['user' => $user]) }}"
                         class="btn btn-outline-secondary">Изменить</a></td>
 

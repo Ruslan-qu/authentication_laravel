@@ -22,14 +22,14 @@ final readonly class CreateUserAction
     public function execute(array $data): User
     {
         $exists = User::where('registration_index', $data['registration_index'])->exists();
-
+        
         $user = new User;
         $user->name = $data['name'];
         $user->email = $data['email'];
         $user->password = $data['password'];
         $user->registration_index = $data['registration_index'];
         if ($exists == true && $data['role_id'] == 1) {
-            $user->role_id = 1;
+            $user->role_id = $data['role_id'];
         }
         if ($exists == false && $data['role_id'] == 2) {
             $user->is_active = true;

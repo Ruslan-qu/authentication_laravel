@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ValidStoreUserRequest extends FormRequest
 {
@@ -42,6 +44,28 @@ class ValidStoreUserRequest extends FormRequest
                     ]
                 ),
             ]
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+
+                // Если базовые правила уже не прошли, прервать проверку.
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $exists = User::where('registration_index', $this->registration_index)->exists();
+
+                if (!$exists && $this->role_id == 1) {
+                    $validator->errors()->add(
+                        'registration_index', 
+                        'С таким индексом админа нет.'
+                    );
+                }
+            }
         ];
     }
 }

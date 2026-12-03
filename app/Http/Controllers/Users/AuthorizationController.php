@@ -34,7 +34,7 @@ class AuthorizationController extends Controller
         }
 
         return back()->withErrors([
-            'errorAuthorization' => 'Указанные учетные данные не соответствуют.',
+            'error' => 'Указанные учетные данные не соответствуют.',
         ]);
     }
 

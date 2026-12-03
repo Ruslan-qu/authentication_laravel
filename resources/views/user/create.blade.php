@@ -15,28 +15,31 @@
                 <label for="name" class="form-label mb-0">Имя</label>
                 <input name="name" type="text" class="form-control @error('name') is-invalid @enderror" id="name"
                     placeholder="Имя" value="{{ old('name') }}">
-            </div>
-            @error('name')
-            <div class="alert alert-danger">{{ $message }}</div>
+                    @error('name')
+            <div class="invalid-feedback">{{ $message }}</div>
             @enderror
+            </div>
+            
 
             <div class="mb-2">
                 <label for="email" class="form-label mb-0">Email</label>
                 <input name="email" type="email" class="form-control @error('email') is-invalid @enderror" id="email"
                     placeholder="Email" value="{{ old('email') }}">
-            </div>
-            @error('email')
-            <div class="alert alert-danger">{{ $message }}</div>
+                    @error('email')
+            <div class="invalid-feedback">{{ $message }}</div>
             @enderror
+            </div>
+            
 
             <div class="mb-2">
                 <label for="password" class="form-label mb-0">Пароль</label>
                 <input name="password" type="password" class="form-control @error('password') is-invalid @enderror"
                     id="password" placeholder="Пароль">
-            </div>
-            @error('password')
-            <div class="alert alert-danger">{{ $message }}</div>
+                    @error('password')
+            <div class="invalid-feedback">{{ $message }}</div>
             @enderror
+            </div>
+            
 
             <div class="mb-2">
                 <label for="password_confirmation" class="form-label mb-0">Подтвердите
@@ -56,7 +59,7 @@
                         name="role_id"
                         type="radio"
                         id="radioLabel"
-                        value="1" />
+                        value="1" checked />
                     <label for="radioLabel">
                         <small>
                             Пользователь: введите индекс админа.
@@ -87,10 +90,11 @@
                     id="registration_index"
                     placeholder="Индекс"
                     value="{{ old('registration_index') }}">
+                @error('registration_index')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-            @error('registration_index')
-            <div class="alert alert-danger">{{ $message }}</div>
-            @enderror
+
 
             <button type="submit" class="btn btn-primary w-100">Зарегистрировать</button>
 

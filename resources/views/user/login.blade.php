@@ -11,10 +11,6 @@
 
             @csrf
 
-            @error('errorAuthorization')
-            <div class="alert alert-danger">{{ $message }}</div>
-            @enderror
-
             <div class="mb-2">
                 <label for="email" class="form-label mb-0">Email</label>
                 <input name="email" type="email" class="form-control" id="email"
@@ -32,10 +28,9 @@
                 <input
                     name="registration_index"
                     type="registration_index"
-                    class="form-control @error('registration_index') is-invalid @enderror"
+                    class="form-control"
                     id="registration_index"
-                    placeholder="Индекс"
-                    value="{{ old('registration_index') }}">
+                    placeholder="Индекс">
             </div>
 
             <div class="mb-3 form-check">

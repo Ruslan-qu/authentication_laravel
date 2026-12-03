@@ -15,19 +15,21 @@
                 <label for="name" class="form-label">Имя</label>
                 <input name="name" type="text" class="form-control @error('name') is-invalid @enderror" id="name"
                     placeholder="Имя" value="{{ $user->name }}">
+                @error('name')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-            @error('name')
-            <div class="alert alert-danger">{{ $message }}</div>
-            @enderror
+
 
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
                 <input name="email" type="email" class="form-control @error('email') is-invalid @enderror" id="email"
                     placeholder="email" value="{{ $user->email }}">
+                @error('email')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-            @error('email')
-            <div class="alert alert-danger">{{ $message }}</div>
-            @enderror
+
 
             <div class="form-field mb-3">
                 <label for="role_id" class="form-label">Должность</label>
@@ -43,14 +45,14 @@
                     @can('select-roles-3', $role)
                     <option value="1">Пользователь</option>
                     <option value="2">Админ</option>
-                    <option value="3" selected>Босс</option>
                     @endcan
                     @endforeach
                 </select>
+                @error('role_id')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-            @error('role_id')
-            <div class="alert alert-danger">{{ $message }}</div>
-            @enderror
+
 
             <button type="submit" class="btn btn-secondary">Редактировать</button>
 
