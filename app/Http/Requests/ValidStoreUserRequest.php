@@ -30,7 +30,7 @@ class ValidStoreUserRequest extends FormRequest
             'name' => ['required', 'string', 'min:3', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role_id' => ['required'],
+            'role_id' => ['required', 'integer'],
             'registration_index' =>
             [
                 'required',
@@ -51,11 +51,6 @@ class ValidStoreUserRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-
-                // Если базовые правила уже не прошли, прервать проверку.
-                if ($validator->errors()->isNotEmpty()) {
-                    return;
-                }
 
                 $exists = User::where('registration_index', $this->registration_index)->exists();
 

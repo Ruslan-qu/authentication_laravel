@@ -20,19 +20,21 @@
                 <label for="email" class="form-label">Email</label>
                 <input name="email" type="email" class="form-control @error('email') is-invalid @enderror" id="email"
                     placeholder="email" value="{{ old('email') }}">
+                @error('email')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-            @error('email')
-            <div class="alert alert-danger">{{ $message }}</div>
-            @enderror
+
 
             <div class="mb-3">
                 <label for="password" class="form-label">Новый пароль</label>
                 <input name="password" type="password" class="form-control @error('password') is-invalid @enderror"
                     id="password" placeholder="Пароль">
+                @error('password')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-            @error('password')
-            <div class="alert alert-danger">{{ $message }}</div>
-            @enderror
+
 
             <div class="mb-3">
                 <label for="password_confirmation" class="form-label">Подтвердите

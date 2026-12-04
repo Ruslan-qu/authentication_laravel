@@ -22,20 +22,13 @@ class AuthorizationController extends Controller
     /**
      * Authorization user.
      */
-    public function authorizationUser(ValidAuthorizationUserRequest $validAuthorizationUserRequest)
+    public function authorizationUser(ValidAuthorizationUserRequest $request)
     {
+        $request->authenticate();
 
-        $credentials = $validAuthorizationUserRequest->validated();
+        $request->session()->regenerate();
 
-        if (Auth::attempt($credentials, $validAuthorizationUserRequest->boolean('remember'))) {
-            $validAuthorizationUserRequest->session()->regenerate();
-
-            return redirect()->route('user.dashboard');
-        }
-
-        return back()->withErrors([
-            'error' => 'Указанные учетные данные не соответствуют.',
-        ]);
+        return redirect()->route('user.dashboard');
     }
 
     /**

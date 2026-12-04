@@ -14,6 +14,7 @@
                 <th scope="col2">Email</th>
                 <th scope="col3">Должность</th>
                 <th scope="col3">Индекс</th>
+                <th scope="col3">Статус</th>
                 <th scope="col4">Редактировать</th>
                 <th scope="col5">Удалить профиль</th>
             </tr>
@@ -27,6 +28,11 @@
                 <td>{{ $user->email }}</td>
                 <td>{{ $user->role->name }}</td>
                 <td>{{ $user->registration_index }}</td>
+                @if ($user->is_active === 0)
+                <td>Заблокированный</td>
+                @elseif ($user->is_active === 1)
+                <td>Разблокированный</td>
+                @endif
                 <td><a href="{{ route ('user.edit', ['user' => $user]) }}"
                         class="btn btn-outline-secondary">Изменить</a></td>
 
