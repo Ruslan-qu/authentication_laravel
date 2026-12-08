@@ -71,7 +71,9 @@
             <div class="row justify-content-center">
 
                 @error('error')
-                <div class="alert alert-danger text-center col-11 col-md-8 col-lg-6 col-xl-5">{{ $message }}</div>
+                <div class="alert alert-danger text-center col-11 col-md-8 col-lg-6 col-xl-5">
+                    {{ $message }}
+                </div>
                 @enderror
 
                 @session('status')

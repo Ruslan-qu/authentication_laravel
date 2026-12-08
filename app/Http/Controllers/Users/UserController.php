@@ -36,8 +36,10 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(ValidStoreUserRequest $request, CreateUserAction $createUserAction)
-    {
+    public function store(
+        ValidStoreUserRequest $request,
+        CreateUserAction $createUserAction
+    ): RedirectResponse {
 
         $user = $createUserAction->execute($request->validated());
 
@@ -79,21 +81,22 @@ class UserController extends Controller
         User $user,
     ): RedirectResponse {
 
-        $user->fill($request->validated());
-
-        if ($user->isClean()) {
-            return back()->with('status', 'Нет изменений');
+        if ($user->role_id == 2) {
+            $role_id_сount = User::where('role_id', $request->role_id)
+            ->where('registration_index', $user->registration_index)
+            ->count();
+            
+            if ($role_id_сount == 1) {
+                return back()->withErrors(['role_id' => 'Невозможно изменить роль: в группе должен быть хотя бы еще один администратор.']);
+            }
         }
+       
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-
-        $user->save();
+        $request->user()->save();
 
         return $user->wasChanged('email')
             ? to_route('verification.notice')
-            : back()->with('status', 'Данные обновлены успешно');
+            : back()->with('status', 'Данные обновлены успешно.');
     }
 
     /**

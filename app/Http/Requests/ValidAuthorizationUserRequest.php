@@ -38,23 +38,6 @@ class ValidAuthorizationUserRequest extends FormRequest
         ];
     }
 
-    public function after(): array
-    {
-        return [
-            function (Validator $validator) {
-
-                $exists = User::where('registration_index', $this->registration_index)->exists();
-
-                if (!$exists) {
-                    $validator->errors()->add(
-                        'registration_index',
-                        'Указанный индекс не найден.'
-                    );
-                }
-            }
-        ];
-    }
-
     /**
      * Попытка аутентификации пользователя по учетным данным из запроса.
      *
