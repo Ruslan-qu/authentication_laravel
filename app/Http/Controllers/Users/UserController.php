@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Users;
 
 use App\Actions\User\CreateUserAction;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\UpdateUserRequest;
-use App\Http\Requests\ValidStoreUserRequest;
+use App\Http\Requests\User\UpdateUserRequest;
+use App\Http\Requests\User\ValidStoreUserRequest;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -81,17 +81,6 @@ class UserController extends Controller
         User $user,
     ): RedirectResponse {
 
-        if ($user->role_id == 2) {
-            $role_id_сount = User::where('role_id', $request->role_id)
-            ->where('registration_index', $user->registration_index)
-            ->count();
-            
-            if ($role_id_сount == 1) {
-                return back()->withErrors(['role_id' => 'Невозможно изменить роль: в группе должен быть хотя бы еще один администратор.']);
-            }
-        }
-       
-
         $request->user()->save();
 
         return $user->wasChanged('email')
@@ -104,6 +93,10 @@ class UserController extends Controller
      */
     public function destroy(User $user, Request $request)
     {
+        if (! Gate::allows('admin-panel')) {
+            abort_if($request->user()->isNot($user), 403);
+        }
+        
         $user->delete();
 
         Auth::logout();

@@ -33,7 +33,7 @@
 
             <div class="form-field mb-3">
                 <label for="role_id" class="form-label">Должность</label>
-                <select name="role_id" class="form-control" id="role_id" type="role_id">
+                <select name="role_id" class="form-control @error('role_id') is-invalid @enderror" id="role_id" type="role_id">
                     @foreach ($roles as $role)
                     @can('select-roles-1', $role)
                     <option value="1" selected>Пользователь</option>

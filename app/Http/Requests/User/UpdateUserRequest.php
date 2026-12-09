@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\User;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -25,11 +25,11 @@ class UpdateUserRequest extends FormRequest
      */
     public function rules(): array
     {
-        
+
         return [
             'name' => ['required', 'string', 'min:3', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
-            'role_id' => ['required', 'integer', 'exists:roles,id'],
+            'role_id' => ['required', 'integer'],
         ];
     }
 
@@ -40,19 +40,33 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                // Если базовые правила не прошли, дальше не проверяем
-                if ($validator->errors()->isNotEmpty()) {
-                    return;
-                }
 
                 // Получаем модель
                 $user = $this->user();
+
+                if ($user->role_id == 2 && $this->integer('role_id') === 1) {
+
+                    $hasOtherAdmin = User::where('role_id', 2)
+                        ->where('registration_index', $user->registration_index)
+                        ->whereKeyNot($user->id)
+                        ->exists();
+
+                    if (!$hasOtherAdmin) {
+
+                        $validator->errors()->add(
+                            'role_id',
+                            'Невозможно изменить роль: в группе должен быть хотя бы еще один админ.'
+                        );
+                    }
+                }
 
                 // Заполняем модель провалидированными данными
                 $user->fill($validator->validated());
 
                 if ($user->isClean()) {
                     $validator->errors()->add('error', 'Нет изменений');
+
+                    return;
                 }
             }
         ];

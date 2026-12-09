@@ -27,20 +27,54 @@
                     <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
 
                         <li class="nav-item">
-                            <a class="nav-link text-warning" href="{{ route('home') }}">Главная</a>
+                            <a class="nav-link text-warning" href="{{ route('home') }}">
+                                Главная
+                            </a>
                         </li>
                         @auth
                         <li class="nav-item">
-                            <a class="nav-link text-warning" href="{{ route('user.dashboard', auth()->user()) }}">Личный
-                                кабинет</a>
+                            <a class="nav-link text-warning" href="{{ route('user.dashboard', auth()->user()) }}">
+                                Личный кабинет
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-warning" href="{{ route('logout') }}">Выход</a>
+                            <a class="nav-link text-warning" href="{{ route('logout') }}">
+                                Выход
+                            </a>
                         </li>
 
                         @can('admin-panel')
-                        <li class="nav-item">
-                            <a class="nav-link text-warning" href="#">Админ</a>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-warning"
+                                role="button"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside"
+                                aria-expanded="false">
+                                Админ
+                            </a>
+                            <ul class="dropdown-menu dropend">
+                                <li>
+                                    <a type="button" class="dropdown-item dropdown-toggle" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        Роли
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item"
+                                                href="{{ route('role.create') }}">
+                                                Создать
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item"
+                                                href="{{ route('roles') }}">
+                                                Посмотреть
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <li><a class="dropdown-item" href="#">Пользователи</a></li>
+                            </ul>
                         </li>
                         @endcan
 
@@ -48,10 +82,14 @@
 
                         @guest
                         <li class="nav-item">
-                            <a class="nav-link text-warning" href="{{ route('login') }}">Вход</a>
+                            <a class="nav-link text-warning" href="{{ route('login') }}">
+                                Вход
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-warning" href="{{ route('register') }}">Регистрация</a>
+                            <a class="nav-link text-warning" href="{{ route('register') }}">
+                                Регистрация
+                            </a>
                         </li>
                         @endguest
 

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Roles;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Role\StoreRoleRequest;
+use App\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class RoleController extends Controller
 {
@@ -12,7 +15,12 @@ class RoleController extends Controller
      */
     public function index()
     {
-        //
+        if (! Gate::allows('admin-panel')) {
+            abort(403);
+        }
+        $role = Role::whereNot('id', 3)->get();
+
+        return view('role.index', ['roles' => $role]);
     }
 
     /**
@@ -20,15 +28,23 @@ class RoleController extends Controller
      */
     public function create()
     {
-        //
+        return view('role.create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreRoleRequest $request)
     {
-        //
+        if (! Gate::allows('admin-panel')) {
+            abort(403);
+        } 
+
+       Role::create([
+            'name' => $request->name,
+        ]);
+
+        return redirect()->route('roles')->with('status', 'Роль создана.');
     }
 
     /**
@@ -42,9 +58,20 @@ class RoleController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Role $role, Request $request)
     {
-        //
+        $role = Role::where('id', $role->id)->whereNot('id', 3)->first();
+        if ($role == null) {
+           abort(404);
+        }
+       
+        if (! Gate::allows('admin-panel')) {
+            abort(403);
+        }
+
+        return view('role.edit', [
+            'role' => $role // При изменение количества роллей измените edit.blade и AppServiceProvider.    
+        ]);
     }
 
     /**

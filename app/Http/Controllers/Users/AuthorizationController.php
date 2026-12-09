@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Users;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ValidAuthorizationUserRequest;
+use App\Http\Requests\User\ValidAuthorizationUserRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +22,7 @@ class AuthorizationController extends Controller
     /**
      * Authorization user.
      */
-    public function authorizationUser(ValidAuthorizationUserRequest $request)
+    public function authorizationUser(ValidAuthorizationUserRequest $request): RedirectResponse
     {
         $request->authenticate();
 
