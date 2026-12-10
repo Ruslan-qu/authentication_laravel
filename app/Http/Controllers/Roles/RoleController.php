@@ -4,20 +4,19 @@ namespace App\Http\Controllers\Roles;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Role\StoreRoleRequest;
+use App\Http\Requests\Role\UpdateRoleRequest;
 use App\Models\Role;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 class RoleController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): View
     {
-        if (! Gate::allows('admin-panel')) {
-            abort(403);
-        }
         $role = Role::whereNot('id', 3)->get();
 
         return view('role.index', ['roles' => $role]);
@@ -26,7 +25,7 @@ class RoleController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): View
     {
         return view('role.create');
     }
@@ -34,11 +33,8 @@ class RoleController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRoleRequest $request)
+    public function store(StoreRoleRequest $request): RedirectResponse
     {
-        if (! Gate::allows('admin-panel')) {
-            abort(403);
-        } 
 
        Role::create([
             'name' => $request->name,
@@ -58,16 +54,10 @@ class RoleController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Role $role, Request $request)
+    public function edit(Role $role): View
     {
-        $role = Role::where('id', $role->id)->whereNot('id', 3)->first();
-        if ($role == null) {
-           abort(404);
-        }
-       
-        if (! Gate::allows('admin-panel')) {
-            abort(403);
-        }
+
+        abort_if($role->id === 3, 404);
 
         return view('role.edit', [
             'role' => $role // При изменение количества роллей измените edit.blade и AppServiceProvider.    
@@ -77,9 +67,11 @@ class RoleController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateRoleRequest $request, Role $role): RedirectResponse
     {
-        //
+        $request->role()->save();
+
+        return back()->with('status', 'Данные обновлены успешно.');
     }
 
     /**

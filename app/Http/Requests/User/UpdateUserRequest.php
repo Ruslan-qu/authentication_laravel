@@ -28,7 +28,13 @@ class UpdateUserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'min:3', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($this->user()->id)
+            ],
             'role_id' => ['required', 'integer'],
         ];
     }
@@ -65,8 +71,6 @@ class UpdateUserRequest extends FormRequest
 
                 if ($user->isClean()) {
                     $validator->errors()->add('error', 'Нет изменений');
-
-                    return;
                 }
             }
         ];

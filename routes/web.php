@@ -48,12 +48,12 @@ Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 've
     ->middleware(['auth', 'unverified', 'signed'])->name('verification.verify');
 
 Route::get('/role', [RoleController::class, 'index'])
-    ->middleware(['auth', 'verified'])->name('roles');
+    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('roles');
 Route::get('/role/create', [RoleController::class, 'create'])
-    ->middleware(['auth', 'verified'])->name('role.create');
+    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('role.create');
 Route::post('/role', [RoleController::class, 'store'])
-    ->middleware(['auth', 'verified'])->name('role.store');
+    ->middleware(['auth', 'verified','can:admin-panel' ])->name('role.store');
 Route::get('/role/{role}/edit', [RoleController::class, 'edit'])
-    ->middleware(['auth', 'verified'])->name('role.edit');
-Route::put('/user/{role}', [RoleController::class, 'update'])
-    ->middleware(['auth', 'verified'])->name('role.update');
+    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('role.edit');
+Route::put('/role/{role}', [RoleController::class, 'update'])
+    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('role.update');
