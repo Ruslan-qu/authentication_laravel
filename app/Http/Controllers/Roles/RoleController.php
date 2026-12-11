@@ -8,7 +8,6 @@ use App\Http\Requests\Role\UpdateRoleRequest;
 use App\Models\Role;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class RoleController extends Controller
 {
@@ -69,7 +68,8 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, Role $role): RedirectResponse
     {
-        $request->role()->save();
+       
+        $role->save();
 
         return back()->with('status', 'Данные обновлены успешно.');
     }
@@ -77,8 +77,10 @@ class RoleController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Role $role)
     {
-        //
+        $role->delete();
+
+        return redirect()->route('roles')->with('status', 'Роль успешно удален');
     }
 }

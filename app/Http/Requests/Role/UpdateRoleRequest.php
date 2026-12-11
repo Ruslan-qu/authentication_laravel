@@ -32,7 +32,7 @@ class UpdateRoleRequest extends FormRequest
                 'string',
                 'min:3',
                 'max:255',
-                Rule::unique(Role::class, 'name')->ignore($this->id)
+                Rule::unique(Role::class, 'name')->ignore($this->route('role'))
             ],
         ];
     }

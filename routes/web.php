@@ -11,6 +11,8 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+Route::get('/user', [UserController::class, 'index'])
+    ->middleware(['auth', 'verified', 'can:boss-panel'])->name('users');
 Route::get('/user/create', [UserController::class, 'create'])
     ->middleware('guest')->name('register');
 Route::post('/user', [UserController::class, 'store'])
@@ -48,12 +50,14 @@ Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 've
     ->middleware(['auth', 'unverified', 'signed'])->name('verification.verify');
 
 Route::get('/role', [RoleController::class, 'index'])
-    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('roles');
+    ->middleware(['auth', 'verified', 'can:boss-panel'])->name('roles');
 Route::get('/role/create', [RoleController::class, 'create'])
-    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('role.create');
+    ->middleware(['auth', 'verified', 'can:boss-panel'])->name('role.create');
 Route::post('/role', [RoleController::class, 'store'])
-    ->middleware(['auth', 'verified','can:admin-panel' ])->name('role.store');
+    ->middleware(['auth', 'verified','can:boss-panel' ])->name('role.store');
 Route::get('/role/{role}/edit', [RoleController::class, 'edit'])
-    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('role.edit');
+    ->middleware(['auth', 'verified', 'can:boss-panel'])->name('role.edit');
 Route::put('/role/{role}', [RoleController::class, 'update'])
-    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('role.update');
+    ->middleware(['auth', 'verified', 'can:boss-panel'])->name('role.update');
+    Route::delete('/role/{role}', [RoleController::class, 'destroy'])
+    ->middleware(['auth', 'verified', 'can:boss-panel'])->name('role.destroy');

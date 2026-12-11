@@ -53,6 +53,7 @@
                                 Админ
                             </a>
                             <ul class="dropdown-menu dropend">
+                                @can('Boss-panel')
                                 <li>
                                     <a type="button" class="dropdown-item dropdown-toggle" data-bs-toggle="dropdown"
                                         aria-expanded="false">
@@ -73,6 +74,7 @@
                                         </li>
                                     </ul>
                                 </li>
+                                @endcan
                                 <li><a class="dropdown-item" href="#">Пользователи</a></li>
                             </ul>
                         </li>

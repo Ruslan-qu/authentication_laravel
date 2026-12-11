@@ -4,12 +4,7 @@ namespace App\Providers;
 
 use App\Models\Role;
 use App\Models\User;
-use App\Policies\UserPolicy;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('admin-panel', function (User $user) {
             return $user->role_id === 2 || $user->role_id === 3;
+        });
+
+        Gate::define('boss-panel', function (User $user) {
+            return $user->role_id === 3;
         });
     }
 }

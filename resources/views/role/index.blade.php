@@ -25,7 +25,7 @@
                         Изменить
                     </a></td>
 
-                <form action="#" method="post">
+                <form action="{{ route ('role.destroy', ['role' => $role]) }}" method="post">
                     @method('DELETE')
                     @csrf
                     <td>

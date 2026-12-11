@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Contracts\View\View;
 
 class UserController extends Controller
 {
@@ -20,15 +21,19 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(User $user): View
     {
-        //
+        $user = User::where('registration_index', $user->registration_index)
+        ->where('role_id', 1)
+        ->get();
+
+        return view('user.index', ['users' => $user]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): View
     {
         return view('user.create');
     }
@@ -53,7 +58,7 @@ class UserController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show()
+    public function show(): View
     {
         return view('user.dashboard', ['user' => Auth::user()]);
     }
@@ -61,7 +66,7 @@ class UserController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Request $request, User $user)
+    public function edit(Request $request, User $user): View
     {
         if (! Gate::allows('admin-panel')) {
             abort_if($request->user()->isNot($user), 403);
@@ -91,7 +96,7 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user, Request $request)
+    public function destroy(User $user, Request $request): RedirectResponse
     {
         if (! Gate::allows('admin-panel')) {
             abort_if($request->user()->isNot($user), 403);
