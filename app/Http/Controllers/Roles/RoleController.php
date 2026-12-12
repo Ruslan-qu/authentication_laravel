@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Roles;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Role\DestroyRoleRequest;
 use App\Http\Requests\Role\StoreRoleRequest;
 use App\Http\Requests\Role\UpdateRoleRequest;
 use App\Models\Role;
@@ -35,7 +36,7 @@ class RoleController extends Controller
     public function store(StoreRoleRequest $request): RedirectResponse
     {
 
-       Role::create([
+        Role::create([
             'name' => $request->name,
         ]);
 
@@ -68,7 +69,7 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, Role $role): RedirectResponse
     {
-       
+
         $role->save();
 
         return back()->with('status', 'Данные обновлены успешно.');
@@ -77,8 +78,9 @@ class RoleController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Role $role)
+    public function destroy(DestroyRoleRequest $request, Role $role): RedirectResponse
     {
+
         $role->delete();
 
         return redirect()->route('roles')->with('status', 'Роль успешно удален');

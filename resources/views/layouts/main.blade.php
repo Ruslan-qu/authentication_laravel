@@ -53,7 +53,7 @@
                                 Админ
                             </a>
                             <ul class="dropdown-menu dropend">
-                                @can('Boss-panel')
+                                @can('boss-panel')
                                 <li>
                                     <a type="button" class="dropdown-item dropdown-toggle" data-bs-toggle="dropdown"
                                         aria-expanded="false">
