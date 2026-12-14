@@ -11,8 +11,8 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::get('/user', [UserController::class, 'index'])
-    ->middleware(['auth', 'verified', 'can:boss-panel'])->name('users');
+Route::get('/users', [UserController::class, 'index'])
+    ->middleware(['auth', 'verified', 'can:admin-panel'])->name('users');
 Route::get('/user/create', [UserController::class, 'create'])
     ->middleware('guest')->name('register');
 Route::post('/user', [UserController::class, 'store'])
@@ -38,7 +38,7 @@ Route::post('/reset-password', [ResetPasswordController::class, 'passwordUpdate'
 Route::get('login', [AuthorizationController::class, 'login'])
     ->middleware('guest')->name('login');
 Route::post('login', [AuthorizationController::class, 'authorizationUser'])
-    ->middleware(['guest', 'throttle:2,1'])->name('authorization.user');
+    ->middleware(['guest', 'throttle:2,1', 'active'])->name('authorization.user');
 Route::get('logout', [AuthorizationController::class, 'logout'])
     ->middleware('auth')->name('logout');
 

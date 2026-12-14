@@ -54,7 +54,7 @@ class ValidAuthorizationUserRequest extends FormRequest
         }
 
         // Проверяем активность после успешной проверки пароля
-        if (! Auth::user()->is_active) {
+        /*if (! Auth::user()->is_active) {
             Auth::logout();
             $this->session()->invalidate();
             $this->session()->regenerateToken();
@@ -62,7 +62,7 @@ class ValidAuthorizationUserRequest extends FormRequest
             throw ValidationException::withMessages([
                 'error' => 'Доступ закрыт. Свяжитесь с админом для разблокировки.',
             ]);
-        }
+        }*/
     }
 
 }

@@ -21,13 +21,19 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(User $user): View
+    public function index(): View
     {
-        $user = User::where('registration_index', $user->registration_index)
-        ->where('role_id', 1)
-        ->get();
+        $user = Auth::user();
 
-        return view('user.index', ['users' => $user]);
+        //$users = null;
+        if (Gate::allows('one-admin-panel')) {
+            $users = User::where('registration_index', $user->registration_index)
+                ->where('role_id', 1)
+                ->get();
+        }
+        //dd($users);
+
+        return view('user.index', ['users' => $users]);
     }
 
     /**
@@ -101,7 +107,7 @@ class UserController extends Controller
         if (! Gate::allows('admin-panel')) {
             abort_if($request->user()->isNot($user), 403);
         }
-        
+
         $user->delete();
 
         Auth::logout();

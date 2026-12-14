@@ -40,5 +40,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('boss-panel', function (User $user) {
             return $user->role_id === 3;
         });
+
+        Gate::define('one-admin-panel', function (User $user) {
+            return $user->role_id === 2;
+        });
     }
 }

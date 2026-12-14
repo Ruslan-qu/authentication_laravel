@@ -75,7 +75,7 @@
                                     </ul>
                                 </li>
                                 @endcan
-                                <li><a class="dropdown-item" href="#">Пользователи</a></li>
+                                <li><a class="dropdown-item" href="{{ route('users') }}">Пользователи</a></li>
                             </ul>
                         </li>
                         @endcan
