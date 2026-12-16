@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Users;
 
 use App\Actions\User\CreateUserAction;
+use App\Actions\User\GetAdminBossUsersAction;
 use App\Actions\User\LogoutUserAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\UpdateUserRequest;
@@ -22,21 +23,10 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(GetAdminBossUsersAction $getAdminBossUsersAction): View
     {
-        $user = Auth::user();
 
-        $users = null;
-        if (Gate::allows('one-admin-panel')) {
-            $users = User::where('registration_index', $user->registration_index)
-                ->get();
-        }
-
-        if (Gate::allows('boss-panel')) {
-            $users = User::whereNot('role_id', 3)->orderBy('registration_index')->get();
-        }
-
-        //dd($users);
+        $users = $getAdminBossUsersAction->execute(Auth::user());
 
         return view('user.index', ['users' => $users]);
     }
