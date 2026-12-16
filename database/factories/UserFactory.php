@@ -26,10 +26,13 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'registration_index' => fake()->unique()->word(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role_id' => 2,
+            'is_active' => false,
         ];
     }
 
@@ -50,6 +53,54 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => now(),
+        ]);
+    }
+
+    /**
+     * Регистрация админа
+     */
+    public function adminRegistration(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'registration_index' => 333,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * Регистрация пользователя is_active = false
+     */
+    public function userRegistrationFalse(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'registration_index' => 333,
+            'role_id' => 1,
+            'is_active' => false,
+        ]);
+    }
+
+    /**
+     * Регистрация пользователя is_active = true
+     */
+    public function userRegistrationTrue(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'registration_index' => 333,
+            'role_id' => 1,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * Состояние для задания конкретного индекса и роли и активности
+     */
+    public function withRegistrationGroup(string $inregistration_indexdex, int $role_id, bool $is_active): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'registration_index' => $inregistration_indexdex,
+            'password' => Hash::make('123456789'),
+            'role_id' => $role_id,
+            'is_active' => $is_active,
         ]);
     }
 }
