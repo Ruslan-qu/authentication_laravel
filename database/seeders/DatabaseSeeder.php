@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Database\Seeders\UserSeeder;
+use Database\Seeders\User\UserSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
