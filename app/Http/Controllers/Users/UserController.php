@@ -26,12 +26,16 @@ class UserController extends Controller
     {
         $user = Auth::user();
 
-        //$users = null;
+        $users = null;
         if (Gate::allows('one-admin-panel')) {
             $users = User::where('registration_index', $user->registration_index)
-                ->where('role_id', 1)
                 ->get();
         }
+
+        if (Gate::allows('boss-panel')) {
+            $users = User::whereNot('role_id', 3)->orderBy('registration_index')->get();
+        }
+
         //dd($users);
 
         return view('user.index', ['users' => $users]);

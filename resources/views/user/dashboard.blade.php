@@ -28,9 +28,9 @@
                 <td>{{ $user->email }}</td>
                 <td>{{ $user->role->name }}</td>
                 <td>{{ $user->registration_index }}</td>
-                @if ($user->is_active === 0)
+                @if ($user->is_active === false)
                 <td>Заблокированный</td>
-                @elseif ($user->is_active === 1)
+                @elseif ($user->is_active === true)
                 <td>Разблокированный</td>
                 @endif
                 <td><a href="{{ route ('user.edit', ['user' => $user]) }}"

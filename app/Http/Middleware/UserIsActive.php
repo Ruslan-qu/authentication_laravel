@@ -17,12 +17,11 @@ class UserIsActive
      */
     public function handle(
         Request $request,
-        Closure $next,
-        LogoutUserAction $logoutUserAction
+        Closure $next
     ): Response {
         if (! Auth::user()->is_active) {
 
-            $logoutUserAction->execute($request);
+            app(LogoutUserAction::class)->execute($request);
 
             return redirect()->route('login')->withErrors([
                 'error' => 'Доступ закрыт. Свяжитесь с админом для разблокировки.',

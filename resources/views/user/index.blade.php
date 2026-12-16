@@ -4,9 +4,10 @@
 
 @section('content')
 <div class="table-responsive text-center pt-4">
+    @isset ($users)
     <table class="table table-hover table-striped-columns table-sm align-middle 
         border-info shadow p-3 mb-5 bg-body-tertiary rounded">
-        @empty ($users)
+        
         <thead class="table-secondary">
 
 
@@ -22,7 +23,7 @@
 
 
         </thead>
-        @endempty
+        
         @foreach ($users as $user)
         <tbody class="table-group-divider">
 
@@ -31,9 +32,9 @@
                 <td>{{ $user->email }}</td>
                 <td>{{ $user->role->name }}</td>
                 <td>{{ $user->registration_index }}</td>
-                @if ($user->is_active === 0)
+                @if ($user->is_active === false)
                 <td>Заблокированный</td>
-                @elseif ($user->is_active === 1)
+                @elseif ($user->is_active === true)
                 <td>Разблокированный</td>
                 @endif
                 <td><a href="{{ route ('user.edit', ['user' => $user]) }}"
@@ -50,6 +51,8 @@
 
         </tbody>
         @endforeach
+
     </table>
+    @endisset
 </div>
 @endsection
