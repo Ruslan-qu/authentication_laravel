@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Users;
 
+use App\Actions\User\LogoutUserAction;
 use App\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class EmailVerificationController extends Controller
@@ -11,7 +14,7 @@ class EmailVerificationController extends Controller
     /**
      * The Email Verification Notice.
      */
-    public function notice()
+    public function notice(): View
     {
         return view('user.verify-email');
     }
@@ -19,7 +22,7 @@ class EmailVerificationController extends Controller
     /**
      * Resending the Verification Email.
      */
-    public function send(Request $request)
+    public function send(Request $request): RedirectResponse
     {
         $request->user()->sendEmailVerificationNotification();
 
@@ -29,12 +32,16 @@ class EmailVerificationController extends Controller
     /**
      * The Email Verification Handler.
      */
-    public function verify(EmailVerificationRequest $request)
-    {
+    public function verify(
+        EmailVerificationRequest $request,
+        LogoutUserAction $logoutUserAction
+    ): RedirectResponse {
         $request->fulfill();
 
+        $logoutUserAction->execute($request);
+
         return redirect()
-            ->route('user.dashboard')
+            ->route('login')
             ->with('status', 'Email подтвержден!');
     }
 }

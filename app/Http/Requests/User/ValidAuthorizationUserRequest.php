@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\User;
 
+use App\Actions\User\LogoutUserAction;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -54,15 +55,13 @@ class ValidAuthorizationUserRequest extends FormRequest
         }
 
         // Проверяем активность после успешной проверки пароля
-        /*if (! Auth::user()->is_active) {
-            Auth::logout();
-            $this->session()->invalidate();
-            $this->session()->regenerateToken();
+        if (! Auth::user()->is_active) {
+            app(LogoutUserAction::class)->execute($this);
 
             throw ValidationException::withMessages([
                 'error' => 'Доступ закрыт. Свяжитесь с админом для разблокировки.',
             ]);
-        }*/
+        }
     }
 
 }

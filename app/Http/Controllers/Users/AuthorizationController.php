@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Users;
 
+use App\Actions\User\LogoutUserAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\ValidAuthorizationUserRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class AuthorizationController extends Controller
 {
@@ -34,13 +34,11 @@ class AuthorizationController extends Controller
     /**
      * Log user out.
      */
-    public function logout(Request $request): RedirectResponse
-    {
-        Auth::logout();
-
-        $request->session()->invalidate();
-
-        $request->session()->regenerateToken();
+    public function logout(
+        Request $request,
+        LogoutUserAction $logoutUserAction
+    ): RedirectResponse {
+        $logoutUserAction->execute($request);
 
         return redirect()->route('login');
     }

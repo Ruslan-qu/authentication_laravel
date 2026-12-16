@@ -3,17 +3,18 @@
 namespace App\Http\Controllers\Users;
 
 use App\Actions\User\CreateUserAction;
+use App\Actions\User\LogoutUserAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Requests\User\ValidStoreUserRequest;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Contracts\View\View;
 
 class UserController extends Controller
 {
@@ -102,19 +103,18 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user, Request $request): RedirectResponse
-    {
+    public function destroy(
+        User $user,
+        Request $request,
+        LogoutUserAction $logoutUserAction
+    ): RedirectResponse {
         if (! Gate::allows('admin-panel')) {
             abort_if($request->user()->isNot($user), 403);
         }
 
         $user->delete();
 
-        Auth::logout();
-
-        $request->session()->invalidate();
-
-        $request->session()->regenerateToken();
+        $logoutUserAction->execute($request);
 
         return redirect()->route('register')->with('status', 'Аккаунт успешно удален');
     }

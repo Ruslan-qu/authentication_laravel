@@ -18,13 +18,13 @@ Route::get('/user/create', [UserController::class, 'create'])
 Route::post('/user', [UserController::class, 'store'])
     ->middleware('guest')->name('user.store');
 Route::get('/user', [UserController::class, 'show'])
-    ->middleware(['auth', 'verified'])->name('user.dashboard');
+    ->middleware(['auth', 'verified', 'active'])->name('user.dashboard');
 Route::get('/user/{user}/edit', [UserController::class, 'edit'])
-    ->middleware(['auth', 'verified'])->name('user.edit');
+    ->middleware(['auth', 'verified', 'active'])->name('user.edit');
 Route::put('/user/{user}', [UserController::class, 'update'])
-    ->middleware(['auth', 'verified'])->name('user.update');
+    ->middleware(['auth', 'verified', 'active'])->name('user.update');
 Route::delete('/user/{user}', [UserController::class, 'destroy'])
-    ->middleware(['auth', 'verified'])->name('user.destroy');
+    ->middleware(['auth', 'verified', 'active'])->name('user.destroy');
 
 Route::get('/forgot-password', [ResetPasswordController::class, 'passwordRequest'])
     ->name('password.request');
@@ -35,11 +35,11 @@ Route::get('/reset-password/{token}', [ResetPasswordController::class, 'password
 Route::post('/reset-password', [ResetPasswordController::class, 'passwordUpdate'])
     ->name('password.update');
 
-Route::get('login', [AuthorizationController::class, 'login'])
+Route::get('/login', [AuthorizationController::class, 'login'])
     ->middleware('guest')->name('login');
-Route::post('login', [AuthorizationController::class, 'authorizationUser'])
-    ->middleware(['guest', 'throttle:2,1', 'active'])->name('authorization.user');
-Route::get('logout', [AuthorizationController::class, 'logout'])
+Route::post('/login', [AuthorizationController::class, 'authorizationUser'])
+    ->middleware(['guest', 'throttle:2,1'])->name('authorization.user');
+Route::get('/logout', [AuthorizationController::class, 'logout'])
     ->middleware('auth')->name('logout');
 
 Route::get('/email/verify', [EmailVerificationController::class, 'notice'])

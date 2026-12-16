@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\User\LogoutUserAction;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,13 +15,14 @@ class UserIsActive
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
-    {
+    public function handle(
+        Request $request,
+        Closure $next,
+        LogoutUserAction $logoutUserAction
+    ): Response {
         if (! Auth::user()->is_active) {
-            Auth::logout();
 
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            $logoutUserAction->execute($request);
 
             return redirect()->route('login')->withErrors([
                 'error' => 'Доступ закрыт. Свяжитесь с админом для разблокировки.',
