@@ -22,7 +22,7 @@ class RoleFactory extends Factory
         ];
     }
 
-    public function nameRolesFake(): static
+    public function nameRole(): static
     {
         return $this->state(fn (array $attributes) => [
             'name' => fake()->name(),

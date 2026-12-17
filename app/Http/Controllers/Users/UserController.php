@@ -25,7 +25,6 @@ class UserController extends Controller
      */
     public function index(GetAdminBossUsersAction $getAdminBossUsersAction): View
     {
-
         $users = $getAdminBossUsersAction->execute(Auth::user());
 
         return view('user.index', ['users' => $users]);
@@ -36,6 +35,7 @@ class UserController extends Controller
      */
     public function create(): View
     {
+
         return view('user.create');
     }
 

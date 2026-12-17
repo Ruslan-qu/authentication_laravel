@@ -16,7 +16,7 @@ final readonly class GetAdminBossUsersAction
     public function execute(User $user): null|Collection
     {
         $users = null;
-        
+
         if (Gate::allows('one-admin-panel')) {
             $users = User::where('registration_index', $user->registration_index)
                 ->get();
@@ -25,7 +25,7 @@ final readonly class GetAdminBossUsersAction
         if (Gate::allows('boss-panel')) {
             $users = User::whereNot('role_id', 3)->orderBy('registration_index')->get();
         }
-        
+
 
         return $users;
     }

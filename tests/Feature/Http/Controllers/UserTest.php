@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http\Controllers;
 
 // use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Event;
@@ -77,6 +78,8 @@ class UserTest extends TestCase
             'email' => 'ivan.com',
             'password' => 'pass',
             'password_confirmation' => 'password123',
+            'role_id' => '1',
+            'registration_index' => '',
         ];
 
         $response = $this->post(route('user.store'), $user);
@@ -95,6 +98,8 @@ class UserTest extends TestCase
             'email' => 'ivan@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'role_id' => '2',
+            'registration_index' => 'password123',
         ];
 
         $response = $this->post(route('user.store'), $user);
@@ -108,11 +113,26 @@ class UserTest extends TestCase
     public function test_route_user_store_creates(): void
     {
 
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'email' => 'ivan@example.com',
+                'password' => 'password123',
+            ]
+        );
         $user = [
             'name' => 'Иван',
             'email' => 'ivan@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333',
         ];
 
         $response = $this->post(route('user.store'), $user);
