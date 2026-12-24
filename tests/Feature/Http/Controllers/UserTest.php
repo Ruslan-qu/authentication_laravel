@@ -6,7 +6,9 @@ namespace Tests\Feature\Http\Controllers;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class UserTest extends TestCase
@@ -119,13 +121,13 @@ class UserTest extends TestCase
             ->create(fn() => [
                 'name' => fake()->firstName(),
             ]);
-        User::factory()->adminRegistration()->create(
+        /*User::factory()->adminRegistration()->create(
             [
                 'name' => 'Иван',
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
             ]
-        );
+        );*/
         $user = [
             'name' => 'Иван',
             'email' => 'ivan@example.com',
@@ -135,7 +137,7 @@ class UserTest extends TestCase
             'registration_index' => '333',
         ];
 
-        $response = $this->post(route('user.store'), $user);
+        $this->post(route('user.store'), $user);
 
         $this->assertDatabaseHas('users', [
             'email' => 'ivan@example.com',
@@ -148,16 +150,28 @@ class UserTest extends TestCase
      */
     public function test_route_user_store_event(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
         Event::fake();
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
 
         $user = [
             'name' => 'Иван',
             'email' => 'ivan@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333',
         ];
 
-        $response = $this->post(route('user.store'), $user);
+        $this->post(route('user.store'), $user);
 
         Event::assertDispatched(Registered::class);
     }
@@ -168,16 +182,31 @@ class UserTest extends TestCase
     public function test_route_user_store_auth(): void
     {
 
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = [
             'name' => 'Иван',
             'email' => 'ivan@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333',
         ];
 
-        $response = $this->post(route('user.store'), $user);
+        $this->post(route('user.store'), $user);
 
-        $this->assertAuthenticatedAs(User::where('email', '=', 'ivan@example.com', '')->first());
+        $user = User::where('email', 'ivan@example.com')->first();
+
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -185,11 +214,24 @@ class UserTest extends TestCase
      */
     public function test_route_register_user_store(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = [
             'name' => 'Иван',
             'email' => 'ivan@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333',
         ];
 
         $response = $this->post(route('user.store'), $user);

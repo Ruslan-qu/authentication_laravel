@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 use Tests\TestCase;
 
@@ -63,8 +66,18 @@ class AuthorizationTest extends TestCase
      */
     public function test_route_authorization_user_valid(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
 
-        User::factory()->verified()->create(
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        User::factory()->adminRegistration()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
@@ -74,6 +87,8 @@ class AuthorizationTest extends TestCase
         $user = [
             'email' => 'ivan@example.com',
             'password' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333'
         ];
 
         $response = $this->post(route('authorization.user'), $user);
@@ -87,21 +102,34 @@ class AuthorizationTest extends TestCase
     public function test_route_authorization_user_authenticate_session(): void
     {
 
-        User::factory()->verified()->create(
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        User::factory()->adminRegistration()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
             ]
         );
 
-        $data = [
+        $user = [
             'email' => 'ivan@example.com',
             'password' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333'
         ];
 
         $sessionId = Session::getId();
 
-        $response = $this->post(route('authorization.user'), $data);
+        $response = $this->post(route('authorization.user'), $user);
 
         $newSessionId = $response->getSession()->getId();
 
@@ -114,7 +142,18 @@ class AuthorizationTest extends TestCase
     public function test_route_authorization_user_authenticate(): void
     {
 
-        $user = User::factory()->verified()->create(
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        $user = User::factory()->adminRegistration()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
@@ -124,6 +163,8 @@ class AuthorizationTest extends TestCase
         $data = [
             'email' => 'ivan@example.com',
             'password' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333'
         ];
 
         $this->post(route('authorization.user'), $data);
@@ -137,20 +178,33 @@ class AuthorizationTest extends TestCase
     public function test_route_authorization_user__authenticate_remember(): void
     {
 
-        User::factory()->verified()->create(
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        User::factory()->adminRegistration()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
             ]
         );
 
-        $data = [
+        $user = [
             'email' => 'ivan@example.com',
             'password' => 'password123',
             'remember' => 'on',
+            'role_id' => '2',
+            'registration_index' => '333'
         ];
 
-        $response = $this->post(route('authorization.user'), $data);
+        $response = $this->post(route('authorization.user'), $user);
 
         $response->assertCookie(Auth::getRecallerName());
     }
@@ -161,43 +215,69 @@ class AuthorizationTest extends TestCase
     public function test_route_authorization_user_authenticate_redirect(): void
     {
 
-        $user = User::factory()->verified()->create(
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        User::factory()->adminRegistration()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
             ]
         );
 
-        $data = [
+        $user = [
             'email' => 'ivan@example.com',
             'password' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333'
         ];
 
-        $response = $this->post(route('authorization.user'), $data);
+        $response = $this->post(route('authorization.user'), $user);
 
-        $response->assertRedirect(route('user.dashboard', ['user' => $user]));
+        $response->assertRedirect(route('user.dashboard'));
     }
 
     /**
-     * Test route authorization user message.
+     * Test route authorization user error message.
      */
-    public function test_route_authorization_user_message(): void
+    public function test_route_authorization_user_error_message(): void
     {
-        User::factory()->verified()->create(
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        User::factory()->adminRegistration()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
             ]
         );
 
-        $data = [
+        $user = [
             'email' => 'ivan@exampl.com',
             'password' => 'password12',
+            'role_id' => '2',
+            'registration_index' => '444'
         ];
 
-        $response = $this->post(route('authorization.user'), $data);
+        $response = $this->post(route('authorization.user'), $user);
 
-        $response->assertSessionHasErrors(['errorAuthorization' => 'Указанные учетные данные не соответствуют.']);
+        $response->assertSessionHasErrors(['error' => 'Указанные учетные данные не соответствуют.']);
     }
 
     /**
@@ -205,20 +285,33 @@ class AuthorizationTest extends TestCase
      */
     public function test_route_authorization_user_invalid_attempt(): void
     {
-        User::factory()->verified()->create(
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        User::factory()->adminRegistration()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
             ]
         );
 
-        $data = [
+        $user = [
             'email' => 'ivan@exampl.com',
             'password' => 'password12',
+            'role_id' => '2',
+            'registration_index' => '444'
         ];
 
         $response = $this->from(route('login'))
-            ->post(route('authorization.user'), $data);
+            ->post(route('authorization.user'), $user);
 
         $response->assertRedirect(route('login'));
     }
@@ -245,37 +338,50 @@ class AuthorizationTest extends TestCase
      */
     public function test_route_authorization_user_throttle(): void
     {
-        $user = User::factory()->verified()->create(
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        User::factory()->adminRegistration()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
             ]
         );
 
-        $data = [
+        $user = [
             'email' => 'ivan@exampl.com',
             'password' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333'
         ];
 
         $response1 = $this->from(route('login'))
-            ->post(route('authorization.user'), $data);
+            ->post(route('authorization.user'), $user);
 
         $response1->assertRedirect(route('login'));
 
         $response2 = $this->from(route('login'))
-            ->post(route('authorization.user'), $data);
+            ->post(route('authorization.user'), $user);
 
         $response2->assertRedirect(route('login'));
 
         $response3 = $this->from(route('login'))
-            ->post(route('authorization.user'), $data);
+            ->post(route('authorization.user'), $user);
 
         $response3->assertStatus(429);
 
         $this->travel(61)->seconds();
 
         $response2 = $this->from(route('login'))
-            ->post(route('authorization.user'), $data);
+            ->post(route('authorization.user'), $user);
 
         $response2->assertRedirect(route('login'));
     }
@@ -285,9 +391,25 @@ class AuthorizationTest extends TestCase
      */
     public function test_route_logout(): void
     {
-        $user = User::factory()->verified()->create();
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
 
-        $response = $this->actingAs($user)->get('/logout');
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'email' => 'ivan@example.com',
+                'password' => 'password123',
+            ]
+        );
+
+        $this->actingAs($user)->get('/logout');
 
         $this->assertGuest();
     }
@@ -298,7 +420,23 @@ class AuthorizationTest extends TestCase
     public function test_route_logout_session_invalidate(): void
     {
 
-        $user = User::factory()->verified()->create();
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'email' => 'ivan@example.com',
+                'password' => 'password123',
+            ]
+        );
 
         $this->withSession(['user_key' => 'secret_value']);
 
@@ -312,7 +450,23 @@ class AuthorizationTest extends TestCase
      */
     public function test_route_logout_session_regenerate_token(): void
     {
-        $user = User::factory()->verified()->create();
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'email' => 'ivan@example.com',
+                'password' => 'password123',
+            ]
+        );
 
         Session::put('_token', 'initial-token-value');
 
@@ -330,7 +484,23 @@ class AuthorizationTest extends TestCase
      */
     public function test_route_logout_redirect(): void
     {
-        $user = User::factory()->verified()->create();
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'email' => 'ivan@example.com',
+                'password' => 'password123',
+            ]
+        );
 
         $response = $this->actingAs($user)->get('/logout');
 

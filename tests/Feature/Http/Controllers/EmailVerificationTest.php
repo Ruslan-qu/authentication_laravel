@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -27,6 +30,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_notice_unverified(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $response = $this->actingAs($user)->get(route('verification.notice'));
@@ -40,6 +54,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_notice_view(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $response = $this->actingAs($user)->get(route('verification.notice'));
@@ -53,6 +78,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_notice_verified(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create();
 
         $response = $this->actingAs($user)->get(route('verification.notice'));
@@ -79,6 +115,17 @@ class EmailVerificationTest extends TestCase
     {
         Notification::fake();
 
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $response = $this->actingAs($user)
@@ -96,6 +143,17 @@ class EmailVerificationTest extends TestCase
     {
         Notification::fake();
 
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $response = $this->actingAs($user)->post(route('verification.send'));
@@ -112,6 +170,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_send_message(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $response = $this->actingAs($user)->post(route('verification.send'));
@@ -125,6 +194,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_send_verified(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create();
 
         $response = $this->actingAs($user)->post(route('verification.send'));
@@ -138,6 +218,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_send_throttle(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $response = $this->actingAs($user)
@@ -183,6 +274,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_verified(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -201,6 +303,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -211,7 +324,7 @@ class EmailVerificationTest extends TestCase
 
         $response = $this->actingAs($user)->get($verificationUrl);
 
-        $response->assertRedirect(route('user.dashboard', ['user' => $user]));
+        $response->assertRedirect(route('user.dashboard'));
     }
 
     /**
@@ -219,6 +332,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_email(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -238,6 +362,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_message(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -257,6 +392,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_invalid_signature(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -280,6 +426,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_invalid_signature_null_email(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -300,6 +457,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_expired_signature(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -308,7 +476,7 @@ class EmailVerificationTest extends TestCase
             ['id' => $user->id, 'hash' => sha1($user->getEmailForVerification())]
         );
         $this->travel(61)->seconds();
-        
+
         $response = $this->actingAs($user)->get($verificationUrl);
 
         $response->assertStatus(403);
@@ -319,6 +487,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_expired_signature_null_email(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -339,6 +518,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_others_email(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user1 = User::factory()->unverified()->create();
         $user2 = User::factory()->unverified()->create();
 
@@ -358,6 +548,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_others_email_null_email1(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user1 = User::factory()->unverified()->create();
         $user2 = User::factory()->unverified()->create();
 
@@ -377,6 +578,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_others_email_null_email2(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user1 = User::factory()->unverified()->create();
         $user2 = User::factory()->unverified()->create();
 
@@ -396,6 +608,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_email_not_match(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
@@ -416,6 +639,17 @@ class EmailVerificationTest extends TestCase
      */
     public function test_route_verification_verify_email_not_match_null_email(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->unverified()->create();
 
         $verificationUrl = URL::temporarySignedRoute(
