@@ -324,7 +324,7 @@ class EmailVerificationTest extends TestCase
 
         $response = $this->actingAs($user)->get($verificationUrl);
 
-        $response->assertRedirect(route('user.dashboard'));
+        $response->assertRedirect(route('login'));
     }
 
     /**

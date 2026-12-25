@@ -8,11 +8,88 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class UserTest extends TestCase
 {
+    /**
+     * Test route users.
+     */
+    public function test_route_users(): void
+    {
+        $response = $this->get(route('users'));
+
+        $response->assertOk();
+    }
+
+    /**
+     * Test route users view.
+     *  
+     */
+    public function test_route_users_view(): void
+    {
+
+        $response = $this->get(route('users'));
+
+        $response->assertViewIs('user.index');
+    }
+
+    /**
+     * Test route users view gate one-admin-panel.
+     *  
+     */
+    public function test_route_users_view_gate_one_admin_panel(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $admin = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $user1 = User::factory()->verified()->create(
+            [
+                'name' => 'Петя',
+                'role_id' => 1,
+                'registration_index' => 333,
+            ]
+        );
+        $user2 = User::factory()->verified()->create(
+            [
+                'name' => 'Вася',
+                'role_id' => 1,
+                'registration_index' => 333,
+            ]
+        );
+
+        Gate::define('one-admin-panel', fn() => true);
+        Gate::define('boss-panel', fn() => false);
+
+        $response = $this->actingAs($admin)->get(route('users'));
+
+        $response->assertViewHas(
+            'users',
+            function ($users)
+            use ($admin, $user1, $user2) 
+            {
+                return $users->contains($admin)
+                    && $users->contains($user1)
+                    && $users->contains($user2);
+            }
+        );
+    }
 
     /**
      * Test route home.
@@ -114,6 +191,9 @@ class UserTest extends TestCase
      */
     public function test_route_user_store_creates(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
 
         Role::factory()
             ->count(2)
@@ -150,10 +230,11 @@ class UserTest extends TestCase
      */
     public function test_route_user_store_event(): void
     {
+        Event::fake();
+
         Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
-        Event::fake();
 
         Role::factory()
             ->count(2)

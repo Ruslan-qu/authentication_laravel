@@ -2,13 +2,16 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class ResetPasswordTest extends TestCase
@@ -66,6 +69,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_email_valid(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -88,6 +102,17 @@ class ResetPasswordTest extends TestCase
     {
         Notification::fake();
 
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -109,6 +134,17 @@ class ResetPasswordTest extends TestCase
     public function test_route_password_email_status_valid(): void
     {
         Notification::fake();
+
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
 
         $user = User::factory()->verified()->create(
             [
@@ -133,6 +169,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_email_redirect(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -154,6 +201,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_email_with_valid(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -174,6 +232,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_email_with_errors(): void
     {
+Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -194,6 +263,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_email_guests(): void
     {
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -215,6 +295,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_email_throttle(): void
     {
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -253,6 +344,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_reset(): void
     {
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -271,6 +373,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_reset_view(): void
     {
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -289,6 +402,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_reset_token(): void
     {
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -307,6 +431,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_reset_guests(): void
     {
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -342,6 +477,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_update_valid(): void
     {
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -368,6 +514,17 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_update_reset(): void
     {
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
         $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
@@ -395,6 +552,17 @@ class ResetPasswordTest extends TestCase
     public function test_route_password_update_event(): void
     {
         Event::fake();
+
+Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
 
         $user = User::factory()->verified()->create(
             [
@@ -424,7 +592,18 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_update_redirect(): void
     {
-       $user = User::factory()->verified()->create(
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
@@ -450,7 +629,18 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_update_with_valid(): void
     {
-       $user = User::factory()->verified()->create(
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+
+        $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
@@ -476,7 +666,18 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_update_back(): void
     {
-$user = User::factory()->verified()->create(
+    Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(2)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+            
+        $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',
                 'password' => 'password123',
@@ -515,6 +716,4 @@ $user = User::factory()->verified()->create(
 
         $response->assertSessionHasErrors(['email']);
     }
-
-    
 }
