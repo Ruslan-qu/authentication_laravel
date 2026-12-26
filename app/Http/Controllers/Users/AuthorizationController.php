@@ -38,6 +38,7 @@ class AuthorizationController extends Controller
         Request $request,
         LogoutUserAction $logoutUserAction
     ): RedirectResponse {
+
         $logoutUserAction->execute($request);
 
         return redirect()->route('login');

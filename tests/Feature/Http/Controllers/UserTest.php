@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Http\Controllers;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -15,11 +14,120 @@ use Tests\TestCase;
 class UserTest extends TestCase
 {
     /**
+     * Test route home.
+     */
+    public function test_route_home(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200);
+    }
+
+    /**
+     * Test route users middleware auth.
+     */
+    public function test_route_users_middleware_auth(): void
+    {
+
+        $response = $this->get(route('users'));
+
+        $response->assertRedirect(route('login'));
+    }
+
+    /**
+     * Test route users middleware verified.
+     */
+    public function test_route_users_middleware_verified(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $user = User::factory()->unverified()->create(
+            [
+                'name' => 'Петя',
+                'role_id' => 1,
+                'registration_index' => 333,
+                'is_active' => true,
+            ]
+        );
+        $response = $this->actingAs($user)->get(route('users'));
+
+        $response->assertRedirect(route('verification.notice'));
+    }
+
+    /**
+     * Test route users middleware can:admin-panel.
+     */
+    public function test_route_users_middleware_can_admin_panel(): void
+    {
+
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $user = User::factory()->verified()->create(
+            [
+                'name' => 'Петя',
+                'role_id' => 1,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($user)->get(route('users'));
+
+        $response->assertForbidden();
+    }
+
+    /**
      * Test route users.
      */
     public function test_route_users(): void
     {
-        $response = $this->get(route('users'));
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $admin = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $response = $this->actingAs($admin)->get(route('users'));
 
         $response->assertOk();
     }
@@ -30,8 +138,25 @@ class UserTest extends TestCase
      */
     public function test_route_users_view(): void
     {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
 
-        $response = $this->get(route('users'));
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $admin = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($admin)->get(route('users'));
 
         $response->assertViewIs('user.index');
     }
@@ -70,7 +195,7 @@ class UserTest extends TestCase
             [
                 'name' => 'Вася',
                 'role_id' => 1,
-                'registration_index' => 333,
+                'registration_index' => 444,
             ]
         );
 
@@ -82,23 +207,74 @@ class UserTest extends TestCase
         $response->assertViewHas(
             'users',
             function ($users)
-            use ($admin, $user1, $user2) 
-            {
+            use ($admin, $user1, $user2) {
                 return $users->contains($admin)
                     && $users->contains($user1)
-                    && $users->contains($user2);
+                    && !$users->contains($user2);
             }
         );
     }
-
     /**
-     * Test route home.
+     * Test route users view gate boss-panel.
+     *  
      */
-    public function test_route_home(): void
+    public function test_route_users_view_gate_boss_panel(): void
     {
-        $response = $this->get(route('home'));
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
 
-        $response->assertStatus(200);
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $boss = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 3,
+                'registration_index' => 121,
+            ]
+        );
+        $admin = User::factory()->verified()->create(
+            [
+                'name' => 'Вася',
+                'role_id' => 2,
+                'registration_index' => 444,
+            ]
+        );
+
+        $user1 = User::factory()->verified()->create(
+            [
+                'name' => 'Петя',
+                'role_id' => 1,
+                'registration_index' => 444,
+            ]
+        );
+        $admin2 = User::factory()->verified()->create(
+            [
+                'name' => 'Вася',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+
+        Gate::define('one-admin-panel', fn() => false);
+        Gate::define('boss-panel', fn() => true);
+
+        $response = $this->actingAs($boss)->get(route('users'));
+
+        $response->assertViewHas(
+            'users',
+            function ($users)
+            use ($boss, $admin, $user1, $admin2) {
+                return !$users->contains($boss)
+                    && $users->contains($admin)
+                    && $users->contains($user1)
+                    && $users->contains($admin2);
+            }
+        );
     }
 
     /**
@@ -141,7 +317,7 @@ class UserTest extends TestCase
     public function test_route_user_guests(): void
     {
 
-        $response = $this->post(route('user.store'));
+        $this->post(route('user.store'));
 
         $this->assertGuest();
     }
@@ -318,5 +494,375 @@ class UserTest extends TestCase
         $response = $this->post(route('user.store'), $user);
 
         $response->assertRedirect(route('verification.notice'));
+    }
+
+    /**
+     * Test route user.dashboard middleware auth.
+     */
+    public function test_route_user_dashboard_middleware_auth(): void
+    {
+
+        $response = $this->get(route('user.dashboard'));
+
+        $response->assertRedirect(route('login'));
+    }
+
+    /**
+     * Test route user.dashboard middleware verified.
+     */
+    public function test_route_user_dashboard_middleware_verified(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $user = User::factory()->unverified()->create(
+            [
+                'name' => 'Петя',
+                'role_id' => 1,
+                'registration_index' => 333,
+                'is_active' => true,
+            ]
+        );
+        $response = $this->actingAs($user)->get(route('user.dashboard'));
+
+        $response->assertRedirect(route('verification.notice'));
+    }
+
+    /**
+     * Test route user.dashboard middleware active.
+     */
+    public function test_route_user_dashboard_middleware_active(): void
+    {
+
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $user = User::factory()->userRegistrationFalse()->create(
+            [
+                'name' => 'Петя',
+                'role_id' => 1,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($user)->get(route('user.dashboard'));
+
+        $response->assertRedirect(route('login'));
+    }
+
+    /**
+     * Test route user.dashboard.
+     */
+    public function test_route_user_dashboard(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $admin = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $response = $this->actingAs($admin)->get(route('user.dashboard'));
+
+        $response->assertOk();
+    }
+
+    /**
+     * Test route user.dashboard view.
+     *  
+     */
+    public function test_route_user_dashboard_view(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $admin = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($admin)->get(route('user.dashboard'));
+
+        $response->assertViewIs('user.dashboard');
+    }
+
+    /**
+     * Test route user.dashboard view has.
+     *  
+     */
+    public function test_route_user_dashboard_view_has(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($user)->get(route('user.dashboard'));
+
+        $response->assertViewHas('user', $user);
+    }
+
+    /**
+     * Test route user.edit middleware auth.
+     */
+    public function test_route_user_edit_middleware_auth(): void
+    {
+        $user = [
+            'name' => 'Иван',
+            'email' => 'ivan@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role_id' => '2',
+            'registration_index' => '333',
+        ];
+        $response = $this->get(route('user.edit', $user));
+
+        $response->assertRedirect(route('login'));
+    }
+
+    /**
+     * Test route user.edit middleware verified.
+     */
+    public function test_route_user_edit_middleware_verified(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $user = User::factory()->unverified()->create(
+            [
+                'name' => 'Петя',
+                'role_id' => 1,
+                'registration_index' => 333,
+                'is_active' => true,
+            ]
+        );
+        $response = $this->actingAs($user)->get(route('user.edit', ['user' => $user]));
+
+        $response->assertRedirect(route('verification.notice'));
+    }
+
+    /**
+     * Test route user.edit middleware active.
+     */
+    public function test_route_user_edit_middleware_active(): void
+    {
+
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $user = User::factory()->userRegistrationFalse()->create(
+            [
+                'name' => 'Петя',
+                'role_id' => 1,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($user)->get(route('user.edit', ['user' => $user]));
+
+        $response->assertRedirect(route('login'));
+    }
+
+    /**
+     * Test route user.edit.
+     */
+    public function test_route_user_edit(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+        $response = $this->actingAs($user)->get(route('user.edit', ['user' => $user]));
+
+        $response->assertOk();
+    }
+
+    /**
+     * Test route user.edit view.
+     *  
+     */
+    public function test_route_user_edit_view(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        $roles = Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($user)->get(route('user.edit', ['user' => $user]));
+
+        $response->assertViewIs('user.edit');
+    }
+
+    /**
+     * Test route user.edit view has user.
+     *  
+     */
+    public function test_route_user_edit_view_has_user(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($user)->get(route('user.edit', ['user' => $user]));
+
+        $response->assertViewHas('user', $user);
+    }
+
+    /**
+     * Test route user.edit view has role.
+     *  
+     */
+    public function test_route_user_edit_view_has_role(): void
+    {
+        Schema::withoutForeignKeyConstraints(function () {
+            DB::table('roles')->truncate();
+        });
+
+        $roles = Role::factory()
+            ->count(3)
+            ->nameRole()
+            ->create(fn() => [
+                'name' => fake()->firstName(),
+            ]);
+        $user = User::factory()->adminRegistration()->create(
+            [
+                'name' => 'Иван',
+                'role_id' => 2,
+                'registration_index' => 333,
+            ]
+        );
+
+        $response = $this->actingAs($user)->get(route('user.edit', ['user' => $user]));
+
+        $response->assertViewHas('roles', $roles);
     }
 }
