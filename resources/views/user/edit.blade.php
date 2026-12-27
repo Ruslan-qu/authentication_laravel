@@ -30,32 +30,27 @@
                 @enderror
             </div>
 
-
+            @cannot('boss-panel')
             <div class="form-field mb-3">
-                <label for="role_id" class="form-select">Должность</label>
+                <label for="role_id" class="form-label">Должность</label>
                 <select
                     name="role_id"
-                    class="form-control @error('role_id') is-invalid @enderror"
+                    class="form-select @error('role_id') is-invalid @enderror"
                     id="role_id"
                     type="role_id">
-                    @foreach ($roles as $role)
-                    @can('select-roles-1', $role)
+                    @can('user-panel')
                     <option value="1" selected>Пользователь</option>
                     @endcan
-                    @can('select-roles-2', $role)
+                    @can('one-admin-panel')
                     <option value="1">Пользователь</option>
                     <option value="2" selected>Админ</option>
-                    @endcan
-                    @can('select-roles-3', $role)
-                    <option value="1">Пользователь</option>
-                    <option value="2">Админ</option>
-                    @endcan
-                    @endforeach
+                    @endcan   
                 </select>
                 @error('role_id')
                 <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
+            @endcannot
 
 
             <button type="submit" class="btn btn-secondary">Редактировать</button>

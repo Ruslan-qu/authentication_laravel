@@ -8,7 +8,6 @@ use App\Actions\User\LogoutUserAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Requests\User\ValidStoreUserRequest;
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\View\View;
@@ -75,7 +74,6 @@ class UserController extends Controller
 
         return view('user.edit', [
             'user' => $user,
-            'roles' => Role::all() // При изменение количества роллей измените edit.blade и AppServiceProvider.
         ]);
     }
 
@@ -87,7 +85,8 @@ class UserController extends Controller
         User $user,
     ): RedirectResponse {
 
-        $request->user()->save();
+        $user = $request->user();
+        $user->save();
 
         return $user->wasChanged('email')
             ? to_route('verification.notice')

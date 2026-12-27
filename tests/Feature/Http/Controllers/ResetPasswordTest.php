@@ -232,7 +232,7 @@ class ResetPasswordTest extends TestCase
      */
     public function test_route_password_email_with_errors(): void
     {
-Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -263,7 +263,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_email_guests(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -295,7 +295,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_email_throttle(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -344,7 +344,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_reset(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -373,7 +373,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_reset_view(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -402,7 +402,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_reset_token(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -431,7 +431,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_reset_guests(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -477,7 +477,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_update_valid(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -514,7 +514,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_update_reset(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -553,7 +553,7 @@ Schema::withoutForeignKeyConstraints(function () {
     {
         Event::fake();
 
-Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -592,7 +592,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_update_redirect(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -629,7 +629,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_update_with_valid(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -666,7 +666,7 @@ Schema::withoutForeignKeyConstraints(function () {
      */
     public function test_route_password_update_back(): void
     {
-    Schema::withoutForeignKeyConstraints(function () {
+        Schema::withoutForeignKeyConstraints(function () {
             DB::table('roles')->truncate();
         });
 
@@ -676,7 +676,7 @@ Schema::withoutForeignKeyConstraints(function () {
             ->create(fn() => [
                 'name' => fake()->firstName(),
             ]);
-            
+
         $user = User::factory()->verified()->create(
             [
                 'email' => 'ivan@example.com',

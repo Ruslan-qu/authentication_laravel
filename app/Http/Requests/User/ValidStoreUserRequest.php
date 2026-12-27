@@ -56,7 +56,7 @@ class ValidStoreUserRequest extends FormRequest
 
                 if (!$exists && $this->role_id == 1) {
                     $validator->errors()->add(
-                        'registration_index', 
+                        'registration_index',
                         'С таким индексом админа нет.'
                     );
                 }

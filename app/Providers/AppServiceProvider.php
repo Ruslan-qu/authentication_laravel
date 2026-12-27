@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('select-roles-1', function (User $user, Role $role) {
+       /*Gate::define('select-roles-1', function (User $user, Role $role) {
 
             return $user->role_id === 1 && $user->role_id === $role->id;
         });
@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
         });
         Gate::define('select-roles-3', function (User $user, Role $role) {
             return $user->role_id === 3 && $user->role_id === $role->id;
-        });
+        });*/
 
         Gate::define('admin-panel', function (User $user) {
             return $user->role_id === 2 || $user->role_id === 3;
@@ -43,6 +43,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('one-admin-panel', function (User $user) {
             return $user->role_id === 2;
+        });
+
+        Gate::define('user-panel', function (User $user) {
+            return $user->role_id === 1;
         });
     }
 }
